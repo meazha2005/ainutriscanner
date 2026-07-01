@@ -1,5 +1,5 @@
 import { getDbConnection } from '../../lib/db';
-import { handlePreflight, respondSuccess, respondError } from '../../lib/utils';
+import { handlePreflight, respondSuccess, respondError, getLocalDateString } from '../../lib/utils';
 
 export default async function handler(req, res) {
   if (handlePreflight(req, res)) return;
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
         return respondError(res, 'User ID is required');
       }
 
-      const date = (req.query.date || '').trim() || new Date().toISOString().slice(0, 10);
+      const date = (req.query.date || '').trim() || getLocalDateString();
       const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
       if (!dateRegex.test(date)) {
         return respondError(res, 'Invalid date format, use YYYY-MM-DD');
@@ -182,9 +182,7 @@ export default async function handler(req, res) {
       // Run streak counting loop backwards in JS memory
       let streak = 0;
       for (let i = 0; i < 30; i++) {
-        const checkDateObj = new Date();
-        checkDateObj.setDate(checkDateObj.getDate() - i);
-        const checkDateStr = checkDateObj.toISOString().slice(0, 10);
+        const checkDateStr = getLocalDateString(new Date(), -i);
 
         const wVal = waterMap[checkDateStr] || 0;
         const scanData = scansMap[checkDateStr] || { calories: 0, junkCount: 0, healthyCount: 0, totalCount: 0 };

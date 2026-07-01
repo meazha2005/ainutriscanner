@@ -1,5 +1,5 @@
 import { getDbConnection } from '../../lib/db';
-import { handlePreflight, respondSuccess, respondError } from '../../lib/utils';
+import { handlePreflight, respondSuccess, respondError, getLocalDateString } from '../../lib/utils';
 
 export default async function handler(req, res) {
   if (handlePreflight(req, res)) return;
@@ -24,16 +24,14 @@ export default async function handler(req, res) {
     for (let i = daysToFetch - 1; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      const dateStr = d.toISOString().slice(0, 10); // YYYY-MM-DD
+      const dateStr = getLocalDateString(new Date(), -i); // YYYY-MM-DD in Asia/Kolkata
 
-      // Format display name: 'd M' (e.g., '24 Jun') or 'D' (e.g., 'Wed')
+      // Format display name: 'd M' (e.g., '24 Jun') or 'D' (e.g., 'Wed') using connection timezone
       let displayName;
       if (filter === 'monthly') {
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        displayName = `${d.getDate().toString().padLeft ? d.getDate().toString().padStart(2, '0') : d.getDate()} ${months[d.getMonth()]}`;
+        displayName = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short' }).format(d);
       } else {
-        const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        displayName = weekdays[d.getDay()];
+        displayName = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(d);
       }
 
       analyticsData[dateStr] = {

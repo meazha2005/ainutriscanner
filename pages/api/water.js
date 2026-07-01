@@ -1,5 +1,5 @@
 import { getDbConnection } from '../../lib/db';
-import { handlePreflight, respondSuccess, respondError } from '../../lib/utils';
+import { handlePreflight, respondSuccess, respondError, getLocalDateString } from '../../lib/utils';
 
 export default async function handler(req, res) {
   if (handlePreflight(req, res)) return;
@@ -14,8 +14,8 @@ export default async function handler(req, res) {
         return respondError(res, 'User ID is required');
       }
 
-      // Default to today's date in YYYY-MM-DD (server timezone)
-      const date = (req.query.date || '').trim() || new Date().toISOString().slice(0, 10);
+      // Default to today's date in YYYY-MM-DD (Asia/Kolkata timezone)
+      const date = (req.query.date || '').trim() || getLocalDateString();
       
       const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
       if (!dateRegex.test(date)) {
@@ -79,7 +79,7 @@ export default async function handler(req, res) {
       const loggedAt = insertedRows[0]?.logged_at || new Date();
 
       // Get today's local date in YYYY-MM-DD format
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = getLocalDateString();
 
       // Calculate new total for today
       const [totalResult] = await db.execute(
